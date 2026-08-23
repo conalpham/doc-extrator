@@ -1,30 +1,40 @@
 # Cách đẩy lên GitHub
 
-Repo `https://github.com/conalpham/doc-extrator` đang trống. Commit đầu tiên **đã được tạo sẵn** trong thư mục này (branch `main`, remote `origin` đã trỏ đúng), chỉ còn thiếu bước push.
-
-Tôi không push được từ phía mình: git proxy của session chặn vì repo chưa nằm trong danh sách nguồn được phép. Có hai cách.
+Repo `https://github.com/conalpham/doc-extrator` đang trống. Lịch sử git **đã được tạo sẵn** (3 commit trên branch `main`, remote `origin` đã trỏ đúng), chỉ còn thiếu bước `git push`.
 
 ---
 
-## Cách 1 — Push từ máy bạn (nhanh nhất)
+## Vì sao tôi không push được
+
+Hai rào cản, cả hai đều nằm ngoài tầm với của tôi:
+
+1. **Git proxy của session chặn.** Repo `conalpham/doc-extrator` chưa nằm trong danh sách nguồn được phép của session này, nên proxy từ chối cấp credential.
+2. **Không push được từ máy bạn qua tôi.** Kênh tôi dùng để chạy lệnh trên máy bạn không có mạng.
+
+---
+
+## Cách làm (một lần, ~30 giây)
+
+Mở **Terminal** trên máy bạn:
 
 ```bash
-cd ~/Desktop/Test/docxToHTML/docx-bookmark-extractor
-git log --oneline          # kiểm tra commit đã có
+cd ~/Desktop/Test/docxToHTML
+tar xzf doc-extrator.tgz          # bung ra thư mục doc-extrator/ sạch
+cd doc-extrator
+git log --oneline                 # kiểm tra: phải thấy 3 commit
 git push -u origin main
 ```
 
-Nếu Git hỏi tài khoản, dùng **Personal Access Token** thay cho mật khẩu (GitHub đã bỏ đăng nhập bằng mật khẩu từ 2021). Tạo token tại **GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens**, cấp quyền `Contents: Read and write` cho repo `doc-extrator`.
+Nếu Git hỏi tài khoản, dùng **Personal Access Token** thay mật khẩu (GitHub bỏ đăng nhập bằng mật khẩu từ 2021). Tạo tại **GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens**, cấp quyền `Contents: Read and write` cho repo `doc-extrator`.
 
-Hoặc dùng `gh` cho gọn:
+Gọn hơn nếu có `gh`:
 
 ```bash
-brew install gh      # nếu chưa có
-gh auth login
+brew install gh && gh auth login
 git push -u origin main
 ```
 
-Hoặc chuyển sang SSH nếu bạn đã cấu hình khoá:
+Hoặc dùng SSH nếu bạn đã cấu hình khoá:
 
 ```bash
 git remote set-url origin git@github.com:conalpham/doc-extrator.git
@@ -33,21 +43,39 @@ git push -u origin main
 
 ---
 
-## Cách 2 — Cho phép session này truy cập repo, rồi bảo tôi push
+## Dọn dẹp
 
-Thêm `conalpham/doc-extrator` vào **sources** của session trong ứng dụng Claude, sau đó nhắn tôi "push lại". Cách này tiện cho những lần sau — tôi sẽ tự tạo branch, commit và mở PR được.
+Thư mục `docx-bookmark-extractor/` cũ có thể **xoá đi** — `doc-extrator/` đã chứa đầy đủ mọi thứ.
+
+Nếu muốn giữ lại, cần xoá các file lock mà git để lại (tôi không có quyền xoá file trên máy bạn):
+
+```bash
+cd ~/Desktop/Test/docxToHTML/docx-bookmark-extractor
+find .git -name '*.lock' -delete
+rm -rf _to_delete
+```
+
+Lý do: thư mục được Cowork mount không cho phép `unlink`, mà git bắt buộc cần thao tác đó cho cơ chế lock của nó. Mọi lệnh git ghi dữ liệu đều để lại một file `.lock` không xoá được, và file đó chặn lệnh git tiếp theo. Trên Terminal của bạn thì không có hạn chế này.
 
 ---
 
-## Kiểm tra commit trước khi push
+## Lần sau
 
-```bash
-git show --stat HEAD
+Thêm `conalpham/doc-extrator` vào **sources** của session trong ứng dụng Claude. Sau đó tôi tự tạo branch, commit và mở PR được, không cần bước thủ công nào.
+
+---
+
+## Lịch sử commit
+
+```
+Bo qua thu muc don dep tam
+Them huong dan day len GitHub
+Trich mot phan .docx theo bookmark, giu nguyen format va so thu tu
 ```
 
-Nội dung commit: 43 file, không bao gồm `target/` và `node_modules/` (đã có `.gitignore`).
+44 file, không bao gồm `target/` và `node_modules/`.
 
-Tác giả commit đang đặt là `conalpham <qpham139@gmail.com>`. Muốn đổi:
+Tác giả đang đặt là `conalpham <qpham139@gmail.com>`. Muốn đổi trước khi push:
 
 ```bash
 git commit --amend --author="Tên Bạn <email@cua.ban>" --no-edit
