@@ -1,0 +1,5 @@
+target/
+verify/docx-preview/node_modules/
+*.iml
+.idea/
+.DS_Store

@@ -1,0 +1,17 @@
+{
+  "name": "docx-bookmark-extractor-verify",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Harness render file .docx da trich bang docx-preview trong Chromium de kiem chung nhan so",
+  "scripts": {
+    "render": "node render_docx_preview.mjs"
+  },
+  "dependencies": {
+    "docx-preview": "0.3.5",
+    "jszip": "3.10.1"
+  },
+  "devDependencies": {
+    "playwright": "1.49.1"
+  }
+}

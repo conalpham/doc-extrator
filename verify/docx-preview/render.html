@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>docx-preview render harness</title>
+  <script src="./node_modules/jszip/dist/jszip.min.js"></script>
+  <script src="./node_modules/docx-preview/dist/docx-preview.js"></script>
+  <style>
+    body { margin: 0; }
+    .docx-wrapper { background: #fff !important; padding: 0 !important; }
+  </style>
+</head>
+<body>
+<div id="styles"></div>
+<div id="out"></div>
+<script>
+  window.renderDocx = async function (base64) {
+    const bin = atob(base64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const blob = new Blob([bytes], {
+      type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+    });
+    document.getElementById('out').innerHTML = '';
+    document.getElementById('styles').innerHTML = '';
+    await docx.renderAsync(blob, document.getElementById('out'), document.getElementById('styles'), {
+      className: 'docx',
+      inWrapper: true,
+      ignoreWidth: false,
+      ignoreHeight: true,
+      breakPages: false,
+      renderHeaders: false,
+      renderFooters: false,
+      experimental: true
+    });
+    return true;
+  };
+</script>
+</body>
+</html>
